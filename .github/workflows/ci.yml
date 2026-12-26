@@ -135,6 +135,29 @@ jobs:
       - name: Coverage must not regress
         run: cargo xtask coverage
 
+  # The site has its own toolchain and nothing above touches it, so until this
+  # job existed a pull request that broke it stayed green and the failure showed
+  # up only in the Pages run after merge. Same Node version and same commands as
+  # `pages.yml`, minus the upload and the deploy.
+  site:
+    name: site build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: site
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+
+      - run: npm ci
+
+      - run: npm run build
+
   fuzz:
     name: fuzz smoke
     runs-on: ubuntu-latest
